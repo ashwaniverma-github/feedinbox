@@ -10,10 +10,10 @@ export const metadata: Metadata = {
     title: "Docs: Install Feedinbox",
     description:
         "How to install Feedinbox: add one script, then fire high_intent and converted events (plus an optional abandoned event) to capture why visitors don't buy. Examples for Next.js, React, and plain HTML.",
-    alternates: { canonical: "https://feedinbox.com/docs" },
+    alternates: { canonical: "https://feedinbox.vercel.app/docs" },
 };
 
-const ORIGIN = "https://feedinbox.com";
+const ORIGIN = "https://feedinbox.vercel.app";
 
 const scriptOnly = `<!-- Add before </body> -->
 <script>window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}</script>

@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
           {\`window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}\`}
         </Script>
         <Script
-          src="https://feedinbox.com/widget.js"
+          src="https://feedinbox.vercel.app/widget.js"
           data-project-key="your_project_key"
           strategy="lazyOnload"
         />
@@ -76,7 +76,7 @@ window.feedinbox('event', 'converted')`,
     installMethod: "script",
     codeExample: `<!-- public/index.html, before </body> -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- Then, from your pricing component's event handlers (never on page load): -->
 <!--   on modal open:       window.feedinbox('event', 'high_intent', { plan: 'pro' }) -->
@@ -100,7 +100,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- index.html, before </body> -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- Then, from your pricing component's methods / handlers: -->
 <!--   on pricing open:     window.feedinbox('event', 'high_intent', { plan: 'pro' }) -->
@@ -124,7 +124,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- index.html, before </body> -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- Then, from your pricing component's handlers: -->
 <!--   on pricing open:     window.feedinbox('event', 'high_intent', { plan: 'pro' }) -->
@@ -148,7 +148,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- theme footer.php, or via an 'Insert Headers and Footers' plugin -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- If you sell on WordPress (WooCommerce etc.), fire high_intent from your
      pricing/checkout button handler, not as a global script on every page: -->
@@ -173,7 +173,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- theme.liquid, before </body> -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- Shopify checkout isn't themeable, so fire high_intent from your product or
      cart page (e.g. a checkout-button click handler), not from checkout itself: -->
@@ -198,7 +198,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- Project Settings > Custom Code > Footer Code -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- On your pricing button's click interaction (not a global script): -->
 <!--   window.feedinbox('event', 'high_intent', { plan: 'pro' }) -->`,
@@ -222,7 +222,7 @@ ${STUB}
     installMethod: "script",
     codeExample: `<!-- Before </body> -->
 ${STUB}
-<script async src="https://feedinbox.com/widget.js" data-project-key="your_project_key"></script>
+<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key"></script>
 
 <!-- From your pricing/buy button's click handler (not a global script): -->
 <!--   window.feedinbox('event', 'high_intent', { plan: 'pro' }) -->
@@ -251,7 +251,7 @@ export default defineNuxtConfig({
     head: {
       script: [
         { innerHTML: 'window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}' },
-        { src: 'https://feedinbox.com/widget.js', 'data-project-key': 'your_project_key', async: true }
+        { src: 'https://feedinbox.vercel.app/widget.js', 'data-project-key': 'your_project_key', async: true }
       ]
     }
   }
@@ -286,7 +286,7 @@ export const onRenderBody = ({ setPostBodyComponents }) => {
     <script key="feedinbox-stub" dangerouslySetInnerHTML={{
       __html: 'window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}'
     }} />,
-    <script key="feedinbox-widget" async src="https://feedinbox.com/widget.js" data-project-key="your_project_key" />
+    <script key="feedinbox-widget" async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_project_key" />
   ]);
 };
 

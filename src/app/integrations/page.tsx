@@ -88,7 +88,7 @@ export default function IntegrationsIndexPage() {
                             <div className="ml-2 text-xs font-mono text-neutral-400">Any website</div>
                         </div>
                         <pre className="p-6 overflow-x-auto text-sm font-mono leading-relaxed">
-                            <code>{`<script async src="https://feedinbox.com/widget.js" data-project-key="your_key"></script>`}</code>
+                            <code>{`<script async src="https://feedinbox.vercel.app/widget.js" data-project-key="your_key"></script>`}</code>
                         </pre>
                     </div>
                 </div>

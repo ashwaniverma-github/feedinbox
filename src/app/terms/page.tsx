@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     title: "Terms of Service",
     description:
         "The terms covering your use of Feedinbox: accounts, plans and billing, usage limits, your responsibilities when installing the widget, and data ownership.",
-    alternates: { canonical: "https://feedinbox.com/terms" },
+    alternates: { canonical: "https://feedinbox.vercel.app/terms" },
 };
 
 // Fixed effective date. Never derive this from new Date(): a legal document

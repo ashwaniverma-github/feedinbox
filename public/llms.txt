@@ -11,7 +11,7 @@ Both features are controlled by the project's dashboard settings. The same
 script is used in every case. The only site code beyond the script is the
 event calls, which are required only for Why-Not-Buy.
 
-Docs page (human version): https://feedinbox.com/docs
+Docs page (human version): https://feedinbox.vercel.app/docs
 
 ## Step 1: Add the script (required for both features)
 
@@ -19,7 +19,7 @@ Paste this before the closing </body> tag. Replace YOUR_PROJECT_KEY with the
 project key found in Dashboard > Project > Settings > Project Key.
 
     <script>window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}</script>
-    <script async src="https://feedinbox.com/widget.js" data-project-key="YOUR_PROJECT_KEY"></script>
+    <script async src="https://feedinbox.vercel.app/widget.js" data-project-key="YOUR_PROJECT_KEY"></script>
 
 The first line is a queue stub (same pattern as gtag.js). It ensures events
 fired before widget.js finishes loading are not lost. Always include it.
@@ -37,7 +37,7 @@ fired before widget.js finishes loading are not lost. Always include it.
               {`window.feedinbox=window.feedinbox||function(){(window.feedinbox.q=window.feedinbox.q||[]).push(arguments)}`}
             </Script>
             <Script
-              src="https://feedinbox.com/widget.js"
+              src="https://feedinbox.vercel.app/widget.js"
               data-project-key="YOUR_PROJECT_KEY"
               strategy="lazyOnload"
             />

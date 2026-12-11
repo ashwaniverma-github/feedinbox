@@ -71,7 +71,7 @@ export default function NewFeedbackEmail({
                     {/* Header */}
                     <Section style={header}>
                         <Img
-                            src="https://feedinbox.com/feedinbox.png"
+                            src="https://feedinbox.vercel.app/feedinbox.png"
                             alt="Feedinbox"
                             width="16"
                             height="16"

@@ -154,7 +154,7 @@ export default function UseCasePage({ useCase }: UseCasePageProps) {
     projectKey: "your_project_key"
   };
 </script>
-<script async src="https://feedinbox.com/widget.js"></script>`}</code>
+<script async src="https://feedinbox.vercel.app/widget.js"></script>`}</code>
                         </pre>
                     </div>
                 </div>

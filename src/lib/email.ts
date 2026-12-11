@@ -8,4 +8,8 @@ export const isEmailConfigured = Boolean(process.env.RESEND_API_KEY);
 
 export const resend = new Resend(process.env.RESEND_API_KEY || "re_missing_key_placeholder");
 
-export const FROM_EMAIL = "Feedinbox <support@feedinbox.com>";
+// Sender for every notification email. feedinbox.com has expired, so once its DNS
+// (and the Resend domain verification) lapses, sends from it will fail. Set
+// FEEDINBOX_FROM_EMAIL to an address on a domain verified in Resend to switch.
+export const FROM_EMAIL =
+    process.env.FEEDINBOX_FROM_EMAIL || "Feedinbox <support@feedinbox.com>";

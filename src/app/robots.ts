@@ -15,6 +15,6 @@ export default function robots(): MetadataRoute.Robots {
                 ],
             },
         ],
-        sitemap: 'https://feedinbox.com/sitemap.xml',
+        sitemap: 'https://feedinbox.vercel.app/sitemap.xml',
     }
 }
