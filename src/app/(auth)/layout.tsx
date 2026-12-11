@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     title: "Sign in",
     description:
         "Sign in to Feedinbox to see why visitors close your pricing modal without buying.",
-    alternates: { canonical: "https://feedinbox.com/login" },
+    alternates: { canonical: "https://feedinbox.vercel.app/login" },
 };
 
 export default function AuthLayout({

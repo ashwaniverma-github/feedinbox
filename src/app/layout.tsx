@@ -24,7 +24,7 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
 });
 
-const siteUrl = "https://feedinbox.com";
+const siteUrl = "https://feedinbox.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

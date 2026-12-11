@@ -65,7 +65,7 @@ export default function IntentWeeklyDigest({
                 <Container style={container}>
                     <Section style={header}>
                         <Img
-                            src="https://feedinbox.com/feedinbox.png"
+                            src="https://feedinbox.vercel.app/feedinbox.png"
                             alt="Feedinbox"
                             width="16"
                             height="16"
@@ -162,7 +162,7 @@ export default function IntentWeeklyDigest({
                     <Section style={footer}>
                         <Text style={footerText}>
                             Weekly digest from{" "}
-                            <Link href="https://feedinbox.com" style={footerLink}>
+                            <Link href="https://feedinbox.vercel.app" style={footerLink}>
                                 Feedinbox
                             </Link>
                             . You receive this only in weeks with new responses.

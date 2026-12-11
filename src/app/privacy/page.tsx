@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     title: "Privacy Policy",
     description:
         "How Feedinbox handles account data, feedback submissions, and Why-Not-Buy responses. No IP addresses stored, no tracking cookies, no data selling.",
-    alternates: { canonical: "https://feedinbox.com/privacy" },
+    alternates: { canonical: "https://feedinbox.vercel.app/privacy" },
 };
 
 // Fixed effective date. Never derive this from new Date(): a legal document

@@ -338,7 +338,7 @@
         for (var i = 0; i < opts.length; i++) {
             optsHTML += '<button type="button" class="feedinbox-intent-opt" data-oid="' + escapeAttr(opts[i].id) + '" data-olabel="' + escapeAttr(opts[i].label) + '">' + escapeHtml(opts[i].label) + '</button>';
         }
-        var footerHTML = _intentSettings.hideBranding ? '' : '<div class="feedinbox-intent-footer"><a href="https://feedinbox.com" target="_blank" rel="noopener">Powered by Feedinbox</a></div>';
+        var footerHTML = _intentSettings.hideBranding ? '' : '<div class="feedinbox-intent-footer"><a href="https://feedinbox.vercel.app" target="_blank" rel="noopener">Powered by Feedinbox</a></div>';
 
         var card = document.createElement('div');
         card.id = 'feedinbox-intent';
@@ -466,7 +466,7 @@
         var emailFieldHTML = SHOW_EMAIL ? '<div class="feedinbox-field"><label class="feedinbox-label" for="feedinbox-email">Email (optional)</label><input type="email" class="feedinbox-input" id="feedinbox-email" placeholder="your@email.com"></div>' : '';
 
         // Generate footer HTML
-        var footerHTML = HIDE_BRANDING ? '' : '<div class="feedinbox-footer"><a href="https://feedinbox.com" target="_blank" rel="noopener">Powered by Feedinbox</a></div>';
+        var footerHTML = HIDE_BRANDING ? '' : '<div class="feedinbox-footer"><a href="https://feedinbox.vercel.app" target="_blank" rel="noopener">Powered by Feedinbox</a></div>';
 
         // Create widget container
         var container = document.createElement('div');

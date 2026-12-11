@@ -42,7 +42,7 @@ export default function NewIntentResponseEmail({
             <Body style={main}>
                 <Container style={container}>
                     <Section style={header}>
-                        <Img src="https://feedinbox.com/feedinbox.png" alt="Feedinbox" width="16" height="16" style={logo} />
+                        <Img src="https://feedinbox.vercel.app/feedinbox.png" alt="Feedinbox" width="16" height="16" style={logo} />
                     </Section>
 
                     <Section style={content}>

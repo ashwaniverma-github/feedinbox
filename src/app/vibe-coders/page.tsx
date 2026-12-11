@@ -7,7 +7,7 @@ import Footer from "@/components/sm-components/footer";
 import { CodeBlock } from "@/components/ui/code-block";
 import AnswerTranslator from "@/components/vibe-coders/answer-translator";
 
-const ORIGIN = "https://feedinbox.com";
+const ORIGIN = "https://feedinbox.vercel.app";
 
 export const metadata: Metadata = {
     title: "For vibe coders: find out why nobody is buying",
@@ -331,7 +331,7 @@ export default async function VibeCodersPage() {
                                 rel="noopener"
                                 className="font-medium text-neutral-900 underline underline-offset-4 hover:no-underline"
                             >
-                                feedinbox.com/llms.txt
+                                feedinbox.vercel.app/llms.txt
                             </a>
                             . Paste this into whatever you build with. It reads the guide, finds your
                             pricing code, and wires up the rest.

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     title: "Contact",
     description:
         "Questions, feedback, bug reports, or partnership enquiries. Reach Feedinbox by email or on X. Every message is read.",
-    alternates: { canonical: "https://feedinbox.com/contact" },
+    alternates: { canonical: "https://feedinbox.vercel.app/contact" },
 };
 
 const X_HANDLE = "ashwanivermax";
