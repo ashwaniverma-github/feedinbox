@@ -127,7 +127,7 @@ export default function ProjectSettingsPage({
 
                 {/* AI-assisted install (fastest) */}
                 {project?.widgetKey && (
-                    <AISetupPrompt projectKey={project.widgetKey} mode="both" origin={origin} />
+                    <AISetupPrompt projectKey={project.widgetKey} origin={origin} />
                 )}
 
                 {/* Widget Code */}

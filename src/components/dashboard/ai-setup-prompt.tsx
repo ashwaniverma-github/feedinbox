@@ -3,43 +3,20 @@
 import { CodeBlock } from "@/components/ui/code-block";
 import { Sparkles } from "lucide-react";
 
-type Mode = "feedback" | "why_not_buy" | "both";
+function buildPrompt(projectKey: string, origin: string) {
+    return `Read ${origin}/llms.txt (the Feedinbox integration guide) and integrate Feedinbox into my app. Detect my framework and use the right approach.
 
-function buildPrompt(mode: Mode, projectKey: string, origin: string) {
-    const guide = `Read ${origin}/llms.txt (the Feedinbox integration guide) and integrate Feedinbox into my app. Detect my framework and use the right approach.`;
-
-    if (mode === "feedback") {
-        return `${guide}
-
-Add the Feedinbox feedback widget using data-project-key="${projectKey}". Include the queue stub line before the script.`;
-    }
-
-    const bothLine =
-        mode === "both"
-            ? `\n6. This also turns on the floating feedback widget, which needs no extra code.`
-            : "";
-
-    return `${guide}
-
-Project key: ${projectKey}
-
-1. Add the widget script with data-project-key="${projectKey}" (include the queue stub line before it).
-2. Fire window.feedinbox('event', 'high_intent', { plan: '<plan the visitor viewed>' }) when someone opens pricing or starts checkout.
-3. Fire window.feedinbox('event', 'abandoned') from a deliberate close action (the pricing modal's close button, checkout cancel) so the question appears right then. Do NOT fire it from a useEffect cleanup, unmount, or beforeunload: React Strict Mode double-invokes effects so it would fire on arrival, and the widget already detects page-level exits on its own.
-4. Fire window.feedinbox('event', 'converted') on my payment-success step so buyers are never asked.
-5. Call window.feedinbox('cancel') when a visitor moves forward instead of leaving, e.g. clicking Sign in or starting signup from pricing. In a single-page app the armed triggers survive a client-side route change, so without this the card can appear on the login page. It is a command, not an event, and unlike 'converted' it does not end the session.${bothLine}`;
+Add the Feedinbox feedback widget using data-project-key="${projectKey}".`;
 }
 
 export function AISetupPrompt({
     projectKey,
-    mode,
     origin,
 }: {
     projectKey: string;
-    mode: Mode;
     origin: string;
 }) {
-    const prompt = buildPrompt(mode, projectKey, origin);
+    const prompt = buildPrompt(projectKey, origin);
 
     return (
         <div className="rounded-xl border border-primary/30 bg-primary/5 p-5">

@@ -6,7 +6,7 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
     title: "Sign in",
     description:
-        "Sign in to Feedinbox to see why visitors close your pricing modal without buying.",
+        "Sign in to Feedinbox to read and manage feedback from your users.",
     alternates: { canonical: "https://feedinbox.vercel.app/login" },
 };
 
