@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // Fixed effective date. Never derive this from new Date(): a legal document
 // that always claims to have been updated today is meaningless. Bump it when
 // the terms actually change.
-const LAST_UPDATED = "28 July 2026";
+const LAST_UPDATED = "28 December 2026";
 
 export default function TermsPage() {
     return (
@@ -40,11 +40,9 @@ export default function TermsPage() {
 
                 <Section title="1. What the service does">
                     <P>
-                        Feedinbox provides an embeddable script with two features. The first, Why-Not-Buy,
-                        shows a one-question card when a visitor abandons a buying surface such as a
-                        pricing modal, and records the reason. The second is a feedback widget for bug
-                        reports, ideas, and questions. Both are configured from your dashboard, and
-                        responses are shown there and delivered by email according to your preference.
+                        Feedinbox provides an embeddable feedback widget for bug reports, ideas, and
+                        questions. It is configured from your dashboard, and submissions are shown there
+                        and delivered to you by email.
                     </P>
                 </Section>
 
@@ -76,21 +74,20 @@ export default function TermsPage() {
 
                 <Section title="4. Usage limits">
                     <P>
-                        The free plan includes one project and 20 responses per month. Pro includes
-                        unlimited projects and 1,000 responses per month. That monthly allowance is shared
-                        across feedback submissions and Why-Not-Buy responses combined. Once you reach the
+                        The free plan includes one project and 20 feedback submissions per month. Pro
+                        includes unlimited projects and 1,000 submissions per month. Once you reach the
                         limit, further submissions are not recorded until the next calendar month.
                     </P>
                 </Section>
 
                 <Section title="5. Your responsibilities when installing the widget">
                     <P>
-                        This section matters most, because you decide what the widget asks and where it
-                        runs. You are responsible for:
+                        This section matters most, because you decide where the widget runs and what
+                        it is used for. You are responsible for:
                     </P>
                     <List>
                         <li>
-                            Having a lawful basis to collect responses from your visitors, and disclosing
+                            Having a lawful basis to collect feedback from your visitors, and disclosing
                             the use of Feedinbox in your own privacy policy.
                         </li>
                         <li>
@@ -99,8 +96,7 @@ export default function TermsPage() {
                         </li>
                         <li>
                             <B>Not configuring the widget to collect sensitive personal data</B>, such as
-                            health, financial, biometric, or government identifiers, and not attaching such
-                            data as event context.
+                            health, financial, biometric, or government identifiers.
                         </li>
                         <li>Only installing the script on websites you own or are authorised to modify.</li>
                         <li>
@@ -132,12 +128,12 @@ export default function TermsPage() {
 
                 <Section title="7. Your data">
                     <P>
-                        <B>You own your data.</B> The feedback and Why-Not-Buy responses collected through
+                        <B>You own your data.</B> The feedback collected through
                         your projects are yours. You grant us only the permission needed to store, process,
                         and display that data in order to provide the service to you.
                     </P>
                     <P>
-                        You can export your responses at any time on a Pro plan, and delete a project to
+                        You can export your submissions at any time on a Pro plan, and delete a project to
                         permanently remove everything in it. How we handle data is described in our{" "}
                         <Link
                             href="/privacy"

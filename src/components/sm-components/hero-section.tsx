@@ -14,11 +14,11 @@ export default function HeroSection({ isLoggedIn = false }: HeroSectionProps) {
     const [currentTextIndex, setCurrentTextIndex] = useState(0);
     const [isAnimating, setIsAnimating] = useState(false);
 
-    // Ordered so the pricing modal (the sharpest, most reliable trigger) is what
-    // renders on first paint. Order is free otherwise: the grid stack below sizes
-    // itself to the widest phrase, so no entry has to be listed first to reserve
-    // width. Colors are index-based, so keep that in sync when editing.
-    const animatedTexts = ["your pricing modal.", "your paywall."];
+    // The first entry is what renders on first paint. Order is free otherwise: the
+    // grid stack below sizes itself to the widest phrase, so no entry has to be
+    // listed first to reserve width. Colors are index-based, so keep that in sync
+    // when editing.
+    const animatedTexts = ["User feedback,", "Bug reports,", "Feature requests,"];
 
     useEffect(() => {
         const interval = setInterval(() => {
@@ -51,18 +51,13 @@ export default function HeroSection({ isLoggedIn = false }: HeroSectionProps) {
             <div className="mx-auto max-w-5xl px-4 sm:px-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 px-4 py-1.5 text-xs font-medium text-neutral-600 shadow-sm backdrop-blur">
                     <Sparkles className="h-3.5 w-3.5 text-red-500" />
-                    One question. At the exact moment they leave.
+                    One script tag. Every submission emailed to you.
                 </div>
 
                 {/* Fluid rather than stepped, because the animated phrase below cannot
-                    wrap. At a 320px viewport the old 2.75rem base made "your pricing
-                    modal." about 396px wide against 288px of available width, so it was
-                    clipped by the section's overflow-hidden. The clamp keeps the longest
-                    phrase inside the container at every width and still tops out at the
-                    72px the old lg:text-7xl gave on desktop. */}
+                    wrap: the clamp keeps the longest phrase inside the container at
+                    every width and still tops out at 72px on desktop. */}
                 <h1 className="font-heading mt-8 text-[clamp(1.75rem,8vw,4.5rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-neutral-900">
-                    Know why they closed
-                    <br />
                     {/* Every phrase is stacked in one grid cell, so the box is always as
                         wide as the widest phrase and no phrase can overflow it. The older
                         approach measured with a separate invisible span, which wrapped when
@@ -80,18 +75,21 @@ export default function HeroSection({ isLoggedIn = false }: HeroSectionProps) {
                                         ? "opacity-100 translate-y-0"
                                         : "opacity-0 -translate-y-full",
                                     i === 0 && "text-red-500",
-                                    i === 1 && "text-amber-500"
+                                    i === 1 && "text-blue-600",
+                                    i === 2 && "text-amber-500"
                                 )}
                             >
                                 {text}
                             </span>
                         ))}
                     </span>
+                    <br />
+                    straight to your inbox.
                 </h1>
 
                 <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-neutral-600 sm:text-xl">
-                    The moment someone closes your pricing modal without buying, one question asks why.
-                    The reason lands in your dashboard, and in your inbox the moment it arrives.
+                    Add a feedback widget to your site and hear from the people using it.
+                    Everything they send lands in your dashboard, and in your inbox the moment it arrives.
                 </p>
 
                 <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">

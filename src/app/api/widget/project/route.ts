@@ -1,7 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isPro } from "@/lib/tiers";
-import { resolveIntentSettingsForWidget } from "@/lib/intent";
 
 // Default widget settings
 const DEFAULT_WIDGET_SETTINGS = {
@@ -66,8 +65,7 @@ export async function GET(request: Request) {
         const ownerIsPro = await isPro(project.userId);
 
         // Get widget settings. Appearance customization is Pro-only, but the
-        // on/off toggle (`enabled`) is honored for every tier so a user can run
-        // Why-Not-Buy without the feedback button (or vice versa).
+        // on/off toggle (`enabled`) is honored for every tier.
         const projectSettings = (project.settings as any)?.widget || {};
         const widgetSettings = ownerIsPro
             ? { ...DEFAULT_WIDGET_SETTINGS, ...projectSettings }
@@ -77,16 +75,12 @@ export async function GET(request: Request) {
         // hideBranding only works if user is Pro AND has enabled it
         const hideBranding = ownerIsPro && widgetSettings.hideBranding === true;
 
-        // Exit-intent: `enabled` honored for all tiers; customization is Pro-only
-        const intentWidget = resolveIntentSettingsForWidget(project.settings, ownerIsPro);
-
         return corsResponse(
             NextResponse.json({
                 projectId: project.id,
                 projectName: project.name,
                 hideBranding: hideBranding,
                 widget: widgetSettings,
-                intentWidget: intentWidget,
             }),
             origin
         );

@@ -209,7 +209,7 @@ export default function WidgetEditorPage({
                             <p className="text-sm text-muted-foreground">
                                 {settings.enabled
                                     ? "The floating feedback button shows on your site."
-                                    : "Hidden. You can still run Why-Not-Buy on its own."}
+                                    : "Hidden. Turn it on to collect feedback."}
                             </p>
                         </div>
                         <button

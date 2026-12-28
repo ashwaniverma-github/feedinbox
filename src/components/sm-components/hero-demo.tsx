@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
-import { Smartphone, User } from "lucide-react";
+import { MessageSquare, Smartphone, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // useLayoutEffect warns when it runs during SSR, so fall back to useEffect on
@@ -16,33 +16,33 @@ const useIsomorphicLayoutEffect =
 /**
  * A looping two-act demo of the core product loop.
  *
- * Act one is the visitor's browser: they abandon pricing, the Why-Not-Buy card
- * asks one question, they answer. Act two hands off to the founder's phone,
- * where the answer arrives as a Gmail notification and settles into the inbox.
+ * Act one is the user's browser: they click the feedback button, describe a bug,
+ * and send it. Act two hands off to the founder's phone, where the report arrives
+ * as a Gmail notification and settles into the inbox.
  *
  * The handoff is the point of the whole thing, so the scene genuinely changes
- * rather than overlaying a toast on the visitor's screen: that email lands on
+ * rather than overlaying a toast on the user's screen: that email lands on
  * your device, not theirs.
  *
  * Driven by a step index rather than CSS keyframes so the caption, the mock
- * cursor, the card state, and the phone can never drift out of sync.
+ * cursor, the form state, and the phone can never drift out of sync.
  */
 const STEPS = [
-    { id: "browsing", ms: 1700, caption: "A visitor is weighing up your plans." },
-    { id: "leaving", ms: 1100, caption: "They move to leave without buying." },
-    { id: "asking", ms: 1400, caption: "Feedinbox asks one question." },
-    { id: "picking", ms: 1400, caption: "They pick a reason." },
-    { id: "sending", ms: 750, caption: "One tap to send." },
-    { id: "sent", ms: 1400, caption: "Answered in two seconds." },
+    { id: "browsing", ms: 1700, caption: "Someone is using your app and hits a bug." },
+    { id: "clicking", ms: 1100, caption: "They click the feedback button." },
+    { id: "opening", ms: 1400, caption: "The form opens on the same page." },
+    { id: "typing", ms: 1700, caption: "They tell you what went wrong." },
+    { id: "sending", ms: 750, caption: "One click to send." },
+    { id: "sent", ms: 1400, caption: "Done, without leaving your app." },
     { id: "notify", ms: 1800, caption: "It hits your phone straight away." },
-    { id: "inbox", ms: 2400, caption: "Waiting in your inbox, tagged and ready." },
+    { id: "inbox", ms: 2400, caption: "Waiting in your inbox, labeled and ready." },
 ] as const;
 
-// Shown when motion is reduced: the card mid-answer, the single frame that best
+// Shown when motion is reduced: the form filled in, the single frame that best
 // conveys what the product actually does.
 const FROZEN_STEP = 3;
 
-const OPTIONS = ["Too expensive", "Not sure what I get", "Just looking"];
+const MESSAGE = "The export button does nothing on mobile.";
 
 export default function HeroDemo() {
     const [step, setStep] = useState(0);
@@ -66,22 +66,23 @@ export default function HeroDemo() {
         return () => clearTimeout(t);
     }, [step, reduced]);
 
-    // Act one: the visitor's browser
-    const dimmed = step >= 1;
-    const cardIn = step >= 2;
-    const picked = step >= 3;
+    // Act one: the user's browser
+    const formIn = step >= 2;
+    const typed = step >= 3;
     const pressing = step === 4;
     const done = step >= 5;
-    const cursorIn = step >= 2 && step <= 4;
+    const cursorIn = step >= 1 && step <= 4;
 
     // Act two: the founder's phone
     const onPhone = step >= 6;
     const banner = step === 6;
     const inInbox = step >= 7;
 
-    // Anchored inside the card, whose width and padding are fixed, so these land
-    // on the same elements at every viewport instead of being tuned to one.
-    const cursorTop = step === 3 ? 76 : step === 4 ? 230 : 132;
+    // Measured from the same bottom-right corner the button and form are anchored
+    // to, and both have fixed sizes, so these land on the same elements at every
+    // viewport instead of being tuned to one.
+    const cursorPos =
+        step <= 1 ? { right: 30, bottom: 26 } : step === 4 ? { right: 130, bottom: 100 } : { right: 90, bottom: 226 };
 
     return (
         // fi-demo: see globals.css. Disables every transition in this subtree under
@@ -90,17 +91,16 @@ export default function HeroDemo() {
         <div className="fi-demo relative mx-auto mt-20 max-w-6xl px-4 sm:px-6">
             {/* The animation is decorative; this is the accessible equivalent. */}
             <p className="sr-only">
-                A demonstration: when a visitor leaves your pricing page without buying,
-                Feedinbox shows a card asking &ldquo;What stopped you?&rdquo;. They pick a
-                reason such as &ldquo;Too expensive&rdquo; and send it, and the reason
-                arrives moments later as an email on your phone.
+                A demonstration: someone using your app clicks the feedback button,
+                writes &ldquo;The export button does nothing on mobile&rdquo;, marks it as a
+                bug report, and sends it. It arrives moments later as an email on your phone.
             </p>
 
             <div aria-hidden="true">
                 {/* Both acts share one grid cell, so the stage is always as tall as the
                     taller scene and the handoff cannot cause a layout jump. */}
                 <div className="grid">
-                    {/* ---------------- Act one: the visitor's browser ---------------- */}
+                    {/* ---------------- Act one: the user's browser ---------------- */}
                     <div
                         className={cn(
                             // self-center: the stage is as tall as the taller scene (the
@@ -117,7 +117,7 @@ export default function HeroDemo() {
                         <div className="mb-4 flex justify-center">
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 shadow-sm backdrop-blur">
                                 <User className="h-3.5 w-3.5" />
-                                Your visitor
+                                Your user
                             </span>
                         </div>
 
@@ -125,7 +125,7 @@ export default function HeroDemo() {
                             <div
                                 className={cn(
                                     "pointer-events-none absolute -inset-10 -z-10 rounded-[2.5rem] bg-red-500/10 blur-3xl transition-opacity duration-700",
-                                    cardIn ? "opacity-100" : "opacity-0"
+                                    formIn ? "opacity-100" : "opacity-0"
                                 )}
                             />
 
@@ -142,100 +142,109 @@ export default function HeroDemo() {
                                             <rect x="5" y="11" width="14" height="10" rx="2" />
                                             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                                         </svg>
-                                        yourapp.com/pricing
+                                        yourapp.com/reports
                                     </div>
                                 </div>
 
-                                <div className="relative bg-neutral-50/70 px-6 py-14 sm:px-12 sm:py-20">
-                                    <div
-                                        className={cn(
-                                            "grid gap-5 transition-all duration-700 sm:grid-cols-3",
-                                            dimmed ? "scale-[0.99] opacity-30 blur-[1px]" : "scale-100 opacity-100 blur-0"
-                                        )}
-                                    >
-                                        {["Starter", "Pro", "Scale"].map((tier, i) => (
-                                            <div
-                                                key={tier}
-                                                className={cn(
-                                                    "rounded-xl border bg-white p-6",
-                                                    i === 1 ? "border-neutral-900 shadow-sm" : "border-neutral-200"
-                                                )}
-                                            >
-                                                <div className="text-xs font-semibold text-neutral-500">{tier}</div>
-                                                <div className="mt-2.5 h-8 w-24 rounded bg-neutral-200" />
-                                                <div className="mt-5 space-y-2.5">
-                                                    <div className="h-2 w-full rounded bg-neutral-100" />
-                                                    <div className="h-2 w-4/5 rounded bg-neutral-100" />
-                                                    <div className="h-2 w-3/5 rounded bg-neutral-100" />
-                                                </div>
-                                                <div className="mt-6 h-9 w-full rounded-lg bg-neutral-100" />
+                                <div className="relative h-[27rem] overflow-hidden bg-neutral-50/70 px-6 py-8 sm:h-[29rem] sm:px-10 sm:py-10">
+                                    {/* A generic app screen for the widget to sit on */}
+                                    <div className="flex items-center justify-between">
+                                        <div className="text-sm font-semibold text-neutral-700">Reports</div>
+                                        <div className="rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-500">
+                                            Export
+                                        </div>
+                                    </div>
+                                    <div className="mt-5 grid grid-cols-3 gap-4">
+                                        {[0, 1, 2].map((i) => (
+                                            <div key={i} className="rounded-xl border border-neutral-200 bg-white p-4">
+                                                <div className="h-2 w-2/3 rounded bg-neutral-100" />
+                                                <div className="mt-3 h-6 w-1/2 rounded bg-neutral-200" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-4 space-y-4 rounded-xl border border-neutral-200 bg-white p-5">
+                                        {[0, 1, 2, 3, 4, 5].map((i) => (
+                                            <div key={i} className="flex items-center gap-4">
+                                                <div className="h-6 w-6 shrink-0 rounded-full bg-neutral-100" />
+                                                <div className="h-2 w-1/3 rounded bg-neutral-200" />
+                                                <div className="h-2 w-1/4 rounded bg-neutral-100" />
                                             </div>
                                         ))}
                                     </div>
 
-                                    {/* The Why-Not-Buy card */}
+                                    {/* The feedback form, a scaled-down widget.js modal */}
                                     <div
                                         className={cn(
-                                            "pointer-events-none absolute bottom-7 right-7 w-[21rem] max-w-[calc(100%-3.5rem)] rounded-2xl border border-neutral-200 bg-white p-5 text-left shadow-2xl transition-all duration-500 ease-out",
-                                            cardIn ? "translate-y-0 scale-100 opacity-100" : "translate-y-6 scale-95 opacity-0"
+                                            "pointer-events-none absolute bottom-20 right-5 h-[17.5rem] w-[19rem] max-w-[calc(100%-2.5rem)] rounded-2xl border border-neutral-200 bg-white text-left shadow-2xl transition-all duration-500 ease-out",
+                                            formIn ? "translate-y-0 scale-100 opacity-100" : "translate-y-6 scale-95 opacity-0"
                                         )}
                                     >
-                                        <div className="relative min-h-[15.5rem]">
-                                            <div className={cn("transition-opacity duration-300", done ? "opacity-0" : "opacity-100")}>
-                                                <p className="text-[15px] font-semibold text-neutral-900">What stopped you?</p>
-                                                <div className="mt-3.5 space-y-2">
-                                                    {OPTIONS.map((opt, i) => (
-                                                        <div
-                                                            key={opt}
-                                                            className={cn(
-                                                                "rounded-lg px-3 py-2.5 text-sm transition-all duration-300",
-                                                                i === 0 && picked
-                                                                    ? "border-2 border-red-500 bg-red-50/60 font-medium text-neutral-900"
-                                                                    : "border border-neutral-200 text-neutral-600"
-                                                            )}
-                                                        >
-                                                            {opt}
-                                                        </div>
-                                                    ))}
+                                        <div className={cn("transition-opacity duration-300", done ? "opacity-0" : "opacity-100")}>
+                                            <p className="border-b border-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-900">
+                                                Send Feedback
+                                            </p>
+                                            <div className="px-4 pt-3">
+                                                <p className="text-xs font-medium text-neutral-900">What&apos;s on your mind?</p>
+                                                <div
+                                                    className={cn(
+                                                        "mt-1.5 h-[4.25rem] rounded-lg border px-3 py-2 text-[13px] leading-snug transition-colors duration-300",
+                                                        typed ? "border-neutral-900 text-neutral-900" : "border-neutral-200 text-neutral-400"
+                                                    )}
+                                                >
+                                                    {typed ? MESSAGE : "Share your feedback..."}
+                                                </div>
+                                                <p className="mt-2.5 text-xs font-medium text-neutral-900">Category</p>
+                                                <div className="mt-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] text-neutral-900">
+                                                    {typed ? "Bug Report" : "General"}
                                                 </div>
                                                 <div
                                                     className={cn(
-                                                        "mt-3 w-full rounded-lg py-2.5 text-center text-sm font-medium text-white transition-all duration-200",
+                                                        "mt-3 rounded-lg py-2 text-center text-[13px] font-medium text-white transition-all duration-200",
                                                         pressing ? "scale-[0.97] bg-neutral-700" : "scale-100 bg-neutral-900"
                                                     )}
                                                 >
-                                                    Send
+                                                    Send Feedback
                                                 </div>
-                                            </div>
-
-                                            <div
-                                                className={cn(
-                                                    "absolute inset-0 flex flex-col items-center justify-center text-center transition-all duration-500",
-                                                    done ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
-                                                )}
-                                            >
-                                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
-                                                    <svg viewBox="0 0 24 24" className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" strokeWidth="3">
-                                                        <path d="M20 6L9 17l-5-5" />
-                                                    </svg>
-                                                </div>
-                                                <p className="mt-3 text-[15px] font-semibold text-neutral-900">Thanks for the feedback</p>
-                                                <p className="mt-1 text-xs text-neutral-500">Sent to the founder</p>
                                             </div>
                                         </div>
 
-                                        {/* Mock cursor, inside the card so it tracks the options */}
                                         <div
                                             className={cn(
-                                                "absolute left-[58%] transition-all duration-500 ease-out",
-                                                cursorIn ? "opacity-100" : "opacity-0"
+                                                "absolute inset-0 flex flex-col items-center justify-center text-center transition-all duration-500",
+                                                done ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
                                             )}
-                                            style={{ top: cursorTop }}
                                         >
-                                            <svg viewBox="0 0 24 24" className="h-5 w-5 drop-shadow-md" fill="white" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round">
-                                                <path d="M5 3l14 8-6 1.5L9.5 19z" />
-                                            </svg>
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
+                                                <svg viewBox="0 0 24 24" className="h-6 w-6 text-green-600" fill="none" stroke="currentColor" strokeWidth="3">
+                                                    <path d="M20 6L9 17l-5-5" />
+                                                </svg>
+                                            </div>
+                                            <p className="mt-3 text-[15px] font-semibold text-neutral-900">Thank you!</p>
+                                            <p className="mt-1 text-xs text-neutral-500">Your feedback has been submitted.</p>
                                         </div>
+                                    </div>
+
+                                    {/* The floating button */}
+                                    <div
+                                        className={cn(
+                                            "absolute bottom-5 right-5 flex h-12 w-12 items-center justify-center rounded-full bg-neutral-900 text-white shadow-xl transition-transform duration-300",
+                                            step === 1 ? "scale-110" : "scale-100"
+                                        )}
+                                    >
+                                        <MessageSquare className="h-5 w-5" />
+                                    </div>
+
+                                    {/* Mock cursor */}
+                                    <div
+                                        className={cn(
+                                            "absolute transition-all duration-500 ease-out",
+                                            cursorIn ? "opacity-100" : "opacity-0"
+                                        )}
+                                        style={cursorPos}
+                                    >
+                                        <svg viewBox="0 0 24 24" className="h-5 w-5 drop-shadow-md" fill="white" stroke="#171717" strokeWidth="1.5" strokeLinejoin="round">
+                                            <path d="M5 3l14 8-6 1.5L9.5 19z" />
+                                        </svg>
                                     </div>
                                 </div>
                             </div>
@@ -250,7 +259,7 @@ export default function HeroDemo() {
                         )}
                     >
                         <div>
-                            {/* The counterpart label to the visitor's, so the switch of
+                            {/* The counterpart label to the user's, so the switch of
                                 device is unmistakably a switch of person. */}
                             <div className="mb-4 flex justify-center">
                                 <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50/90 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-red-600 shadow-sm backdrop-blur">
@@ -326,10 +335,10 @@ export default function HeroDemo() {
                                                     <span className="shrink-0 text-[10px] font-bold text-blue-600">now</span>
                                                 </div>
                                                 <p className="truncate text-[12px] font-bold text-neutral-900">
-                                                    Why-Not-Buy: Too expensive
+                                                    New bug feedback on YourApp
                                                 </p>
                                                 <p className="truncate text-[11px] text-neutral-500">
-                                                    A visitor left yourapp.com/pricing
+                                                    The export button does nothing on mobile.
                                                 </p>
                                             </div>
                                             <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
@@ -403,10 +412,10 @@ export default function HeroDemo() {
                                         <span className="ml-auto text-[10px] text-neutral-400">now</span>
                                     </div>
                                     <p className="mt-2 truncate text-[12px] font-bold text-neutral-900">
-                                        Why-Not-Buy: Too expensive
+                                        New bug feedback on YourApp
                                     </p>
                                     <p className="truncate text-[11px] text-neutral-500">
-                                        A visitor left yourapp.com/pricing
+                                        The export button does nothing on mobile.
                                     </p>
                                 </div>
                             </div>

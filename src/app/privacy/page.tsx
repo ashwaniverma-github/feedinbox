@@ -6,14 +6,14 @@ import { SUPPORT_EMAIL } from "@/lib/constants";
 export const metadata: Metadata = {
     title: "Privacy Policy",
     description:
-        "How Feedinbox handles account data, feedback submissions, and Why-Not-Buy responses. No IP addresses stored, no tracking cookies, no data selling.",
+        "How Feedinbox handles account data and feedback submissions. No IP addresses stored, no tracking cookies, no data selling.",
     alternates: { canonical: "https://feedinbox.vercel.app/privacy" },
 };
 
 // Fixed effective date. Never derive this from new Date(): a legal document
 // that always claims to have been updated today is meaningless. Bump it when
 // the policy actually changes.
-const LAST_UPDATED = "28 July 2026";
+const LAST_UPDATED = "28 December 2026";
 
 export default function PrivacyPage() {
     return (
@@ -33,9 +33,8 @@ export default function PrivacyPage() {
                 <p className="mb-10 text-sm text-muted-foreground">Last updated: {LAST_UPDATED}</p>
 
                 <p className="text-lg leading-relaxed text-muted-foreground">
-                    Feedinbox asks a website&apos;s visitors one question when they leave without buying,
-                    and collects general product feedback. This policy explains what we collect, why, and
-                    what we deliberately do not collect.
+                    Feedinbox is a widget that collects feedback from a website&apos;s visitors. This
+                    policy explains what we collect, why, and what we deliberately do not collect.
                 </p>
 
                 <Section title="1. Two different groups of people">
@@ -46,10 +45,10 @@ export default function PrivacyPage() {
                             the controller of your account data.
                         </li>
                         <li>
-                            <B>Visitors to a customer&apos;s website.</B> If you saw a Feedinbox question on
-                            someone else&apos;s site, we process that response on their behalf as a
+                            <B>Visitors to a customer&apos;s website.</B> If you sent feedback through
+                            Feedinbox on someone else&apos;s site, we process it on their behalf as a
                             processor. That site&apos;s own privacy policy governs the relationship, and
-                            requests to access or delete a response should go to them. We will help them
+                            requests to access or delete a submission should go to them. We will help them
                             action it.
                         </li>
                     </List>
@@ -62,19 +61,12 @@ export default function PrivacyPage() {
                     </P>
                     <P>
                         <B>Project settings.</B> The project name, optional domain, your widget key, and
-                        your configuration: question wording, answer options, timing, and notification
-                        preference.
+                        your widget configuration, such as its color, position, and header text.
                     </P>
                     <P>
                         <B>Feedback submissions.</B> The message, the chosen category, an optional email
                         address if the visitor supplies one, the page URL it was sent from, and the browser
                         user agent string.
-                    </P>
-                    <P>
-                        <B>Why-Not-Buy responses.</B> The selected reason, any optional free text, whatever
-                        context you choose to attach in your own code (for example the plan being viewed),
-                        a two-letter country code, the page URL, the browser user agent, and a random
-                        session identifier used to avoid asking the same person twice.
                     </P>
                     <P>
                         <B>Billing information.</B> Payments are processed by Dodo Payments, acting as
@@ -87,9 +79,8 @@ export default function PrivacyPage() {
                 <Section title="3. What we do not collect">
                     <List>
                         <li>
-                            <B>No IP addresses.</B> Country is derived from a network header at the edge and
-                            only the two-letter country code is saved. The IP address itself is never
-                            written to our database.
+                            <B>No IP addresses.</B> A visitor&apos;s IP address is never written to our
+                            database.
                         </li>
                         <li>
                             <B>No tracking cookies.</B> The widget sets no cookies at all.
@@ -106,31 +97,22 @@ export default function PrivacyPage() {
 
                 <Section title="4. What the widget stores in a visitor's browser">
                     <P>
-                        The widget uses <Code>sessionStorage</Code>, not cookies. It writes three
-                        short-lived keys, all prefixed <Code>feedinbox_</Code>: a random session id, and
-                        flags recording that the question was already answered or dismissed. Their only
-                        purpose is to avoid asking the same person the same question twice.
-                    </P>
-                    <P>
-                        Because this is <Code>sessionStorage</Code>, the browser discards all of it when the
-                        tab is closed. Nothing persists across sessions or across sites.
+                        Nothing. The widget sets no cookies and writes nothing to local or session storage.
                     </P>
                 </Section>
 
                 <Section title="5. How we use information">
                     <List>
-                        <li>To run the service and show you responses in your dashboard.</li>
+                        <li>To run the service and show you submissions in your dashboard.</li>
                         <li>
-                            To email you according to the preference you set per project: one email per
-                            response, a weekly digest, or none at all.
+                            To email you when a new submission arrives.
                         </li>
                         <li>To process payments and manage subscriptions.</li>
                         <li>To respond to support requests.</li>
                         <li>To diagnose faults and keep the service secure and reliable.</li>
                     </List>
                     <P>
-                        We do not use your feedback content or Why-Not-Buy responses to train machine
-                        learning models.
+                        We do not use your feedback content to train machine learning models.
                     </P>
                 </Section>
 
@@ -144,10 +126,10 @@ export default function PrivacyPage() {
                         </li>
                         <li>
                             <B>Supabase</B> for the database that stores your account, projects, and
-                            responses.
+                            submissions.
                         </li>
                         <li>
-                            <B>Resend</B> for sending notification and digest emails.
+                            <B>Resend</B> for sending notification emails.
                         </li>
                         <li>
                             <B>Dodo Payments</B> for checkout, subscriptions, and invoicing.
@@ -166,8 +148,8 @@ export default function PrivacyPage() {
                 <Section title="7. Retention and deletion">
                     <P>
                         We keep data until you delete it or close your account. Deleting a project
-                        permanently deletes every feedback submission and Why-Not-Buy response belonging to
-                        it, immediately and irreversibly.
+                        permanently deletes every feedback submission belonging to it, immediately and
+                        irreversibly.
                     </P>
                     <P>
                         To delete your entire account and everything in it, email us at{" "}
@@ -180,11 +162,11 @@ export default function PrivacyPage() {
                     <P>
                         Depending on where you live, you may have the right to access, correct, export, or
                         delete your personal data, and to object to certain processing. You can view
-                        everything in your dashboard at any time, and export responses to CSV or PDF on a
+                        everything in your dashboard at any time, and export submissions to CSV or PDF on a
                         Pro plan. For anything you cannot do yourself, email us and we will help.
                     </P>
                     <P>
-                        If you are a visitor who answered a question on someone else&apos;s website, please
+                        If you are a visitor who sent feedback on someone else&apos;s website, please
                         contact that website&apos;s owner, since the data belongs to them.
                     </P>
                 </Section>
@@ -252,13 +234,5 @@ function A({ href, children }: { href: string; children: React.ReactNode }) {
         <a href={href} className="font-medium text-primary underline underline-offset-2">
             {children}
         </a>
-    );
-}
-
-function Code({ children }: { children: React.ReactNode }) {
-    return (
-        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">
-            {children}
-        </code>
     );
 }

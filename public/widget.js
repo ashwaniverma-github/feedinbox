@@ -16,24 +16,6 @@
         star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>'
     };
 
-    // Shared state for the exit-intent feature (set during init)
-    var _apiUrl = '';
-    var _projectKey = '';
-    var _intentSettings = null;        // resolved intentWidget config, or null if unavailable
-    var _intentPrimary = '#171717';
-    var _intentPosition = 'bottom-right';
-    var _settingsLoaded = false;
-    var _pendingEvents = [];           // events received before settings finished loading
-    var MAX_PENDING_EVENTS = 20;       // cap the queue in case init() never resolves
-    var _intentTimer = null;           // fallback "show anyway" timer
-    var _intentEventName = '';
-    var _intentContext = {};
-    var _intentKeyHandler = null;      // Escape-to-dismiss handler for the intent card
-    var _intentArmedAt = 0;            // when high_intent armed the triggers (0 = not armed)
-    var _intentMouseOutHandler = null; // desktop exit signal: pointer leaves viewport top
-    var _intentVisibilityHandler = null; // tab-hidden exit signal
-    var EXIT_SIGNAL_FLOOR_MS = 3000;   // ignore automatic exit signals right after arming
-
     function detectApiUrl() {
         var scripts = document.getElementsByTagName('script');
         for (var i = 0; i < scripts.length; i++) {
@@ -54,8 +36,6 @@
         if (document.getElementById('feedinbox-widget')) return;
 
         var API_URL = detectApiUrl();
-        _apiUrl = API_URL;
-        _projectKey = config.projectKey;
 
         // Fetch project settings first, then render widget
         fetch(API_URL + '/api/widget/project?key=' + encodeURIComponent(config.projectKey))
@@ -75,18 +55,11 @@
                     hideBranding: data.hideBranding || false
                 };
 
-                _intentSettings = (data.intentWidget && data.intentWidget.enabled) ? data.intentWidget : null;
-                _intentPrimary = settings.primaryColor;
-                _intentPosition = settings.position;
-
-                // Only render the feedback button if it's enabled. Why-Not-Buy still
-                // works independently via the event handler.
+                // Only render the feedback button if it's enabled for this project.
                 if (settings.enabled) renderWidget(API_URL, config, settings);
-                finishSettingsLoad();
             })
             .catch(function (error) {
                 console.warn('Feedinbox: Could not fetch project info, using defaults', error);
-                _intentSettings = null;
                 // Render with defaults on error
                 renderWidget(API_URL, config, {
                     primaryColor: config.primaryColor || '#171717',
@@ -97,348 +70,7 @@
                     headerText: 'Send Feedback',
                     hideBranding: false
                 });
-                finishSettingsLoad();
             });
-    }
-
-    function finishSettingsLoad() {
-        _settingsLoaded = true;
-        var pending = _pendingEvents;
-        _pendingEvents = [];
-        for (var i = 0; i < pending.length; i++) {
-            // Replay in the original order so a cancel still undoes a high-intent
-            // event that was fired before it.
-            if (pending[i].type === 'cancel') handleCancel();
-            else handleEvent(pending[i].name, pending[i].context);
-        }
-    }
-
-    // Public: window.feedinbox('cancel')
-    // Stands down any pending Why-Not-Buy triggers because the visitor is
-    // progressing rather than leaving (signing in, starting signup, moving to a
-    // step that isn't a purchase). Deliberately does NOT mark the session
-    // answered the way a conversion does, so a later high-intent event re-arms
-    // normally and a genuine abandonment is still captured.
-    function handleCancel() {
-        if (!_settingsLoaded) {
-            // A cancel is never dropped on a full queue. Events fail safe when
-            // discarded (no card), but discarding a cancel fails the other way:
-            // a high_intent still queued ahead of it would replay and arm the
-            // card the host just stood down. Consecutive cancels coalesce, so
-            // the queue stays bounded (each one needs an event before it).
-            var last = _pendingEvents[_pendingEvents.length - 1];
-            if (!last || last.type !== 'cancel') {
-                _pendingEvents.push({ type: 'cancel' });
-            }
-            return;
-        }
-        disarmIntentTriggers();
-        // Remove synchronously: a fading card still in the DOM would make the
-        // already-showing guard swallow a high_intent fired right after this,
-        // and cancel's contract is that a later high_intent re-arms.
-        dismissIntentCard(true);
-    }
-
-    // Public event dispatch: window.feedinbox('event', name, context)
-    function handleEvent(name, context) {
-        if (!name) return;
-        // Queue until project settings (incl. intent config) have loaded (capped
-        // so a queue can't grow unbounded if init() never resolves)
-        if (!_settingsLoaded) {
-            if (_pendingEvents.length < MAX_PENDING_EVENTS) {
-                _pendingEvents.push({ type: 'event', name: name, context: context });
-            }
-            return;
-        }
-        if (!_intentSettings) return; // feature disabled or unavailable
-
-        if (name === _intentSettings.conversionEvent) {
-            disarmIntentTriggers();
-            // Converting counts as "done" for this session, so no later high_intent
-            // event re-asks a visitor who already bought.
-            markIntentAnswered();
-            dismissIntentCard(); // hide the prompt if it's already on screen
-            return;
-        }
-
-        if (name === _intentSettings.abandonEvent) {
-            // Host-driven abandonment (e.g. pricing modal closed without buying):
-            // the strongest signal, so it shows immediately with no dwell floor.
-            // Works standalone too: if high_intent never fired, this call arms
-            // the card with its own name/context.
-            if (intentClosedThisSession()) return;
-            if (document.getElementById('feedinbox-intent')) return; // already showing
-            if (!_intentArmedAt) {
-                _intentEventName = name;
-                _intentContext = (context && typeof context === 'object') ? context : {};
-            }
-            triggerIntentCard();
-            return;
-        }
-
-        if (name === _intentSettings.highIntentEvent) {
-            if (intentClosedThisSession()) return;
-            if (document.getElementById('feedinbox-intent')) return; // already showing
-            armIntentTriggers(name, context);
-        }
-    }
-
-    // high_intent arms three ways for the card to appear; the first one to fire
-    // wins and disarms the rest:
-    //   1. the host's abandon event (handled in handleEvent above),
-    //   2. an automatic exit signal (pointer out the top, or tab hidden),
-    //   3. the fallback timer (delaySeconds), so a silent walk-away still asks.
-    // Automatic signals are ignored for EXIT_SIGNAL_FLOOR_MS after arming so a
-    // stray mouse flick right after opening pricing can't trigger the card.
-    function armIntentTriggers(name, context) {
-        disarmIntentTriggers(); // reset any previous arming
-        _intentEventName = name;
-        _intentContext = (context && typeof context === 'object') ? context : {};
-        _intentArmedAt = Date.now();
-
-        // Fallback: show anyway after the configured delay (explicit 0 = immediately).
-        // Can be switched off entirely, in which case the card waits for a real
-        // exit signal and a visitor who is still reading is never interrupted.
-        if (_intentSettings.fallbackEnabled !== false) {
-            var delaySeconds = typeof _intentSettings.delaySeconds === 'number' ? _intentSettings.delaySeconds : 30;
-            _intentTimer = setTimeout(triggerIntentCard, Math.max(0, delaySeconds * 1000));
-        }
-
-        // Desktop exit signal: pointer leaves through the top of the viewport
-        // (heading for the tab bar / close button).
-        _intentMouseOutHandler = function (e) {
-            if (e.relatedTarget || e.clientY > 0) return;
-            if (Date.now() - _intentArmedAt < EXIT_SIGNAL_FLOOR_MS) return;
-            triggerIntentCard();
-        };
-        document.addEventListener('mouseout', _intentMouseOutHandler);
-
-        // Tab hidden (works on mobile, where there is no mouse-out): render the
-        // card while hidden so it greets the visitor when they come back.
-        _intentVisibilityHandler = function () {
-            if (!document.hidden) return;
-            if (Date.now() - _intentArmedAt < EXIT_SIGNAL_FLOOR_MS) return;
-            triggerIntentCard();
-        };
-        document.addEventListener('visibilitychange', _intentVisibilityHandler);
-    }
-
-    function disarmIntentTriggers() {
-        if (_intentTimer) { clearTimeout(_intentTimer); _intentTimer = null; }
-        if (_intentMouseOutHandler) {
-            document.removeEventListener('mouseout', _intentMouseOutHandler);
-            _intentMouseOutHandler = null;
-        }
-        if (_intentVisibilityHandler) {
-            document.removeEventListener('visibilitychange', _intentVisibilityHandler);
-            _intentVisibilityHandler = null;
-        }
-        _intentArmedAt = 0;
-    }
-
-    // Shared gate: whichever signal fires first lands here; disarm the others,
-    // re-check the session guards, and show the card.
-    function triggerIntentCard() {
-        disarmIntentTriggers();
-        if (intentClosedThisSession()) return;
-        renderIntentCard();
-    }
-
-    function intentSessionId() {
-        var key = 'feedinbox_sid_' + _projectKey;
-        try {
-            var sid = sessionStorage.getItem(key);
-            if (!sid) {
-                sid = 'fs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-                sessionStorage.setItem(key, sid);
-            }
-            return sid;
-        } catch (e) {
-            return 'fs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
-        }
-    }
-
-    function intentAlreadyAnswered() {
-        try {
-            return sessionStorage.getItem('feedinbox_intent_done_' + _projectKey) === '1';
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function markIntentAnswered() {
-        try {
-            sessionStorage.setItem('feedinbox_intent_done_' + _projectKey, '1');
-        } catch (e) { /* ignore */ }
-    }
-
-    // Dismissing the card (close button / Escape) suppresses it for the rest of
-    // the session, tracked separately from "answered" so the semantics stay clear.
-    function intentDismissedThisSession() {
-        try {
-            return sessionStorage.getItem('feedinbox_intent_dismissed_' + _projectKey) === '1';
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function markIntentDismissed() {
-        try {
-            sessionStorage.setItem('feedinbox_intent_dismissed_' + _projectKey, '1');
-        } catch (e) { /* ignore */ }
-    }
-
-    // A visitor who answered, converted, or dismissed is done for this session.
-    function intentClosedThisSession() {
-        return intentAlreadyAnswered() || intentDismissedThisSession();
-    }
-
-    // Removes the intent card (if present) plus its styles and Escape listener.
-    // Safe to call whether or not the card is showing. Pass immediate to skip
-    // the 300ms exit animation: while the fading card is still in the DOM, the
-    // already-showing guards ignore new events, so any path that promises a
-    // re-arm right after dismissal (cancel) must remove the card synchronously.
-    function dismissIntentCard(immediate) {
-        if (_intentKeyHandler) {
-            document.removeEventListener('keydown', _intentKeyHandler);
-            _intentKeyHandler = null;
-        }
-        var card = document.getElementById('feedinbox-intent');
-        var styleEl = document.getElementById('feedinbox-intent-style');
-        if (card) {
-            card.classList.remove('open');
-            var remove = function () {
-                if (card.parentNode) card.parentNode.removeChild(card);
-                if (styleEl && styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
-            };
-            if (immediate) remove();
-            else setTimeout(remove, 300);
-        } else if (styleEl && styleEl.parentNode) {
-            styleEl.parentNode.removeChild(styleEl);
-        }
-    }
-
-    function renderIntentCard() {
-        if (document.getElementById('feedinbox-intent')) return;
-        if (!_intentSettings) return;
-
-        var posRight = _intentPosition.indexOf('right') !== -1;
-        var posBottom = _intentPosition.indexOf('bottom') !== -1;
-        var PRIMARY = _intentPrimary;
-
-        var styles = '#feedinbox-intent{position:fixed;' + (posRight ? 'right:20px;' : 'left:20px;') + (posBottom ? 'bottom:20px;' : 'top:20px;') + 'width:320px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,0.18),0 4px 12px rgba(0,0,0,0.08);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;padding:18px 18px 14px;box-sizing:border-box;transform:translateY(16px);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.16,1,.3,1),opacity .28s,visibility .28s;z-index:1000001}#feedinbox-intent.open{transform:translateY(0);opacity:1;visibility:visible}.feedinbox-intent-close{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer!important;color:#a3a3a3;padding:4px;border-radius:6px;display:flex;align-items:center;justify-content:center}.feedinbox-intent-close:hover{background:#f5f5f5;color:#171717}.feedinbox-intent-q{font-size:15px;font-weight:600;color:#171717;margin:0 24px 14px 0;line-height:1.4}.feedinbox-intent-opts{display:flex;flex-direction:column;gap:8px}.feedinbox-intent-opt{width:100%;text-align:left;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-size:14px;color:#171717;cursor:pointer!important;font-family:inherit;transition:border-color .15s,background .15s;box-shadow:0 1px 2px rgba(0,0,0,0.04)}.feedinbox-intent-opt:hover{border-color:' + PRIMARY + '}.feedinbox-intent-opt.selected{border-color:' + PRIMARY + ';background:' + PRIMARY + '0d;font-weight:500}.feedinbox-intent-text{width:100%;margin-top:10px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;font-family:inherit;box-sizing:border-box;resize:none;color:#171717}.feedinbox-intent-text:focus{outline:none;border-color:' + PRIMARY + '}.feedinbox-intent-submit{width:100%;margin-top:10px;padding:10px;background:' + PRIMARY + ';color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer!important;transition:opacity .2s}.feedinbox-intent-submit:disabled{opacity:.45;cursor:not-allowed!important}.feedinbox-intent-footer{margin-top:10px;text-align:center}.feedinbox-intent-footer a{font-size:11px;color:#a3a3a3;text-decoration:none}.feedinbox-intent-footer a:hover{color:#171717}.feedinbox-intent-thanks{text-align:center;padding:18px 8px}.feedinbox-intent-thanks-title{font-size:16px;font-weight:600;color:#171717;margin:0 0 4px}.feedinbox-intent-thanks-text{font-size:13px;color:#737373;margin:0}@media(prefers-color-scheme:dark){#feedinbox-intent{background:#171717}.feedinbox-intent-close{color:#a3a3a3}.feedinbox-intent-close:hover{background:#262626;color:#fafafa}.feedinbox-intent-q{color:#fafafa}.feedinbox-intent-opt{background:#1f1f1f;border-color:#404040;color:#fafafa}.feedinbox-intent-text{background:#262626;border-color:#404040;color:#fafafa}.feedinbox-intent-thanks-title{color:#fafafa}.feedinbox-intent-footer a:hover{color:#fafafa}}html.dark #feedinbox-intent{background:#171717}html.dark .feedinbox-intent-q{color:#fafafa}html.dark .feedinbox-intent-opt{background:#1f1f1f;border-color:#404040;color:#fafafa}html.dark .feedinbox-intent-text{background:#262626;border-color:#404040;color:#fafafa}html.dark .feedinbox-intent-thanks-title{color:#fafafa}';
-
-        var styleEl = document.createElement('style');
-        styleEl.id = 'feedinbox-intent-style';
-        styleEl.textContent = styles;
-        document.head.appendChild(styleEl);
-
-        var opts = _intentSettings.options || [];
-        var optsHTML = '';
-        for (var i = 0; i < opts.length; i++) {
-            optsHTML += '<button type="button" class="feedinbox-intent-opt" data-oid="' + escapeAttr(opts[i].id) + '" data-olabel="' + escapeAttr(opts[i].label) + '">' + escapeHtml(opts[i].label) + '</button>';
-        }
-        var footerHTML = _intentSettings.hideBranding ? '' : '<div class="feedinbox-intent-footer"><a href="https://feedinbox.vercel.app" target="_blank" rel="noopener">Powered by Feedinbox</a></div>';
-
-        var card = document.createElement('div');
-        card.id = 'feedinbox-intent';
-        card.setAttribute('role', 'dialog');
-        card.setAttribute('aria-label', 'Quick question');
-        card.innerHTML =
-            '<button class="feedinbox-intent-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>' +
-            '<p class="feedinbox-intent-q">' + escapeHtml(_intentSettings.question || 'What stopped you?') + '</p>' +
-            '<div class="feedinbox-intent-opts">' + optsHTML + '</div>' +
-            '<input type="text" class="feedinbox-intent-text" placeholder="Anything else? (optional)" maxlength="2000" />' +
-            '<button type="button" class="feedinbox-intent-submit" disabled>Send</button>' +
-            footerHTML;
-        document.body.appendChild(card);
-
-        // Trigger slide-in
-        requestAnimationFrame(function () { card.classList.add('open'); });
-
-        var selectedId = null;
-        var selectedLabel = null;
-        var optButtons = card.querySelectorAll('.feedinbox-intent-opt');
-        var textInput = card.querySelector('.feedinbox-intent-text');
-        var submitBtn = card.querySelector('.feedinbox-intent-submit');
-        var closeBtn = card.querySelector('.feedinbox-intent-close');
-
-        function refreshSubmit() {
-            // Enable Send once they've picked an option OR typed a custom answer
-            submitBtn.disabled = !(selectedId || (textInput.value && textInput.value.trim()));
-        }
-
-        for (var j = 0; j < optButtons.length; j++) {
-            optButtons[j].addEventListener('click', function () {
-                for (var k = 0; k < optButtons.length; k++) optButtons[k].classList.remove('selected');
-                this.classList.add('selected');
-                selectedId = this.getAttribute('data-oid');
-                selectedLabel = this.getAttribute('data-olabel');
-                refreshSubmit();
-            });
-        }
-
-        textInput.addEventListener('input', refreshSubmit);
-
-        closeBtn.addEventListener('click', function () {
-            markIntentDismissed();
-            dismissIntentCard();
-        });
-
-        // Escape-to-dismiss (listener removed inside dismissIntentCard)
-        _intentKeyHandler = function (e) {
-            if (e.key === 'Escape') {
-                markIntentDismissed();
-                dismissIntentCard();
-            }
-        };
-        document.addEventListener('keydown', _intentKeyHandler);
-
-        // Move focus into the dialog for keyboard users
-        requestAnimationFrame(function () { (optButtons[0] || textInput).focus(); });
-
-        submitBtn.addEventListener('click', function () {
-            if (!selectedId && !(textInput.value && textInput.value.trim())) return;
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Sending...';
-
-            fetch(_apiUrl + '/api/widget/intent', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    projectKey: _projectKey,
-                    sessionId: intentSessionId(),
-                    eventName: _intentEventName,
-                    optionId: selectedId || undefined,
-                    optionLabel: selectedLabel || undefined,
-                    text: textInput.value || undefined,
-                    context: _intentContext,
-                    pageUrl: window.location.href
-                })
-            }).then(function (response) {
-                if (!response.ok) throw new Error('Failed to submit');
-                markIntentAnswered();
-                showIntentThanks(card);
-                setTimeout(dismissIntentCard, 1600);
-            }).catch(function (error) {
-                console.error('Feedinbox: Failed to submit intent response', error);
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Send';
-            });
-        });
-    }
-
-    function showIntentThanks(card) {
-        card.innerHTML = '<div class="feedinbox-intent-thanks"><h3 class="feedinbox-intent-thanks-title">Thanks for the feedback</h3><p class="feedinbox-intent-thanks-text">It helps us improve.</p></div>';
-    }
-
-    function escapeHtml(str) {
-        return String(str == null ? '' : str)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-    function escapeAttr(str) {
-        return escapeHtml(str);
     }
 
     function renderWidget(API_URL, config, settings) {
@@ -563,21 +195,19 @@
     // Capture any calls queued by the stub snippet before this script loaded
     var queued = (window.feedinbox && window.feedinbox.q) || [];
 
-    // Public API: callable dispatcher, e.g. window.feedinbox('event', 'high_intent', {plan:'pro'})
+    // Public API: callable dispatcher, e.g. window.feedinbox('init', { projectKey: '...' }).
+    // Unknown commands are ignored on purpose: sites that installed an older snippet may
+    // still call window.feedinbox('event', ...) or ('cancel'), and those must not throw.
     function feedinbox(command) {
         var args = Array.prototype.slice.call(arguments, 1);
-        if (command === 'event') {
-            handleEvent(args[0], args[1]);
-        } else if (command === 'cancel') {
-            handleCancel();
-        } else if (command === 'init') {
+        if (command === 'init') {
             init(args[0]);
         }
     }
     feedinbox.init = init; // backward-compatible: window.feedinbox.init({...})
     window.feedinbox = feedinbox;
 
-    // Replay queued calls (events fired before load are queued again until settings load)
+    // Replay queued calls
     for (var qi = 0; qi < queued.length; qi++) {
         feedinbox.apply(null, queued[qi]);
     }

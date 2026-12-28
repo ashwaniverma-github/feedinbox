@@ -58,8 +58,7 @@ function LoginContent() {
                             Welcome to Feedinbox
                         </h1>
                         <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                            Sign in to find out why visitors close your pricing modal without
-                            buying.
+                            Sign in to see what your users are telling you.
                         </p>
                     </div>
 

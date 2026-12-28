@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { X, Check } from "lucide-react";
 // import { Sparkles } from "lucide-react"; // LTD removed
 import { cn } from "@/lib/utils";
@@ -52,21 +52,6 @@ export function PricingModal({ isOpen, onClose }: PricingModalProps) {
         return () => {
             document.body.style.overflow = "unset";
         };
-    }, [isOpen]);
-
-    // Dogfood Why-Not-Buy: opening the pricing modal is a high-intent signal.
-    // Closing it without buying is the abandonment signal that shows the card
-    // right away (checkout clicks navigate to Dodo before the modal ever closes,
-    // so they never fire a false abandon).
-    const wasOpen = useRef(false);
-    useEffect(() => {
-        const feedinbox = (window as unknown as { feedinbox?: (...args: unknown[]) => void }).feedinbox;
-        if (isOpen) {
-            feedinbox?.("event", "high_intent", { plan: "pro" });
-        } else if (wasOpen.current) {
-            feedinbox?.("event", "abandoned", { plan: "pro" });
-        }
-        wasOpen.current = isOpen;
     }, [isOpen]);
 
     const handleUpgrade = async () => {
@@ -252,8 +237,7 @@ export function PricingModal({ isOpen, onClose }: PricingModalProps) {
                                 <div className="space-y-3">
                                     {[
                                         "Unlimited projects",
-                                        "1,000 responses/month",
-                                        "Customize the Why-Not-Buy question & options",
+                                        "1,000 feedback submissions/month",
                                         "Customize & unbrand the widget",
                                         "Unlimited data retention",
                                         "Export to CSV/PDF"

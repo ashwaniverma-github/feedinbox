@@ -40,45 +40,6 @@ export const createFeedbackSchema = z.object({
     }),
 });
 
-export const createIntentResponseSchema = z.object({
-    projectKey: z.string().min(1, "Project key is required"),
-    sessionId: z.string().min(1).max(200),
-    eventName: z.string().min(1).max(100),
-    optionId: z.string().max(100).optional(),
-    optionLabel: z.string().max(200).optional(),
-    text: z.string().max(2000).optional().transform((val) => {
-        if (!val || val.trim() === "") return undefined;
-        return val.trim();
-    }),
-    // Bound the arbitrary context object before it reaches the API / JSONB: cap key
-    // count and key length, and only allow primitive values (no nesting/depth) with
-    // bounded string sizes.
-    context: z
-        .record(z.string().max(100), z.unknown())
-        .optional()
-        .default({})
-        .refine((obj) => Object.keys(obj).length <= 30, {
-            message: "Too many context keys (max 30)",
-        })
-        .refine(
-            (obj) =>
-                Object.values(obj).every((v) => {
-                    if (v === null) return true;
-                    const t = typeof v;
-                    if (t === "number" || t === "boolean") return true;
-                    if (t === "string") return (v as string).length <= 500;
-                    return false; // reject objects/arrays to prevent deep/large payloads
-                }),
-            { message: "Context values must be strings (max 500 chars), numbers, or booleans" }
-        ),
-    // Lenient like createFeedbackSchema: the widget runs on any site, so strip
-    // invalid URLs to undefined rather than rejecting the whole submission.
-    pageUrl: z.string().optional().transform((val) => {
-        if (!val || val.trim() === '') return undefined;
-        try { new URL(val); return val; } catch { return undefined; }
-    }),
-});
-
 export const feedbackFilterSchema = z.object({
     category: z.enum(["all", "general", "bug", "feature", "question"]).default("all"),
     isRead: z.enum(["all", "read", "unread"]).default("all"),
@@ -90,5 +51,4 @@ export const feedbackFilterSchema = z.object({
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
 export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>;
-export type CreateIntentResponseInput = z.infer<typeof createIntentResponseSchema>;
 export type FeedbackFilterInput = z.infer<typeof feedbackFilterSchema>;

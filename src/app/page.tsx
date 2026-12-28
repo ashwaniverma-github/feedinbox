@@ -2,8 +2,8 @@ import LandingPage from "@/components/landing-page";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Feedinbox: Know why they closed your pricing modal",
-  description: "The moment someone closes your pricing modal without buying, Feedinbox asks one question and tells you why, tagged by plan and country. Plus a feedback widget. One script tag, free to start.",
+  title: "Feedinbox: User feedback, straight to your inbox",
+  description: "The simplest feedback widget for your website. Collect bug reports, feature requests, and ideas, emailed to you the moment they arrive. One script tag, free to start.",
   alternates: {
     canonical: "https://feedinbox.vercel.app",
   },
@@ -15,7 +15,7 @@ const jsonLd = {
   name: "Feedinbox",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  description: "Exit-intent tool that asks visitors why they didn't buy the moment they close your pricing modal, plus a feedback widget, delivered to your dashboard and emailed to you instantly.",
+  description: "User feedback widget that sends bug reports, feature requests, and ideas to your dashboard and emails them to you instantly.",
   url: "https://feedinbox.vercel.app",
   offers: [
     {
@@ -30,7 +30,7 @@ const jsonLd = {
       price: "10.99",
       priceCurrency: "USD",
       name: "Pro",
-      description: "Unlimited submissions",
+      description: "1,000 submissions/month",
     },
   ],
 };
